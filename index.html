@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#101722">
+<title>TeoWeb | TeslaEnhancedOpensource</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><img src="icon.svg" alt="TEO"><div><h1><span>Teo</span><em>Web</em></h1><small>TeslaEnhancedOpensource · 0.1.0-alpha01</small></div></div>
+  <div class="head-status"><span id="linkStatus" class="status neutral">Disconnesso</span><small id="persistStatus">Debug: inizializzazione</small></div>
+</header>
+<main>
+<noscript><p class="notice">JavaScript è disabilitato. TeoWeb richiede JavaScript.</p></noscript>
+<div class="notice"><strong>Versione di collaudo.</strong> Usa esclusivamente a vettura ferma. Nessun comando di guida o HVAC; solo registrazione autorizzata, sottoscrizioni e lettura. Non sostituisce le indicazioni di sicurezza Tesla.</div>
+<nav aria-label="Sezioni" id="tabs">
+<button type="button" class="tab selected" data-tab="browser" aria-selected="true">01 · Browser</button>
+<button type="button" class="tab" data-tab="ble" aria-selected="false">02 · Bluetooth</button>
+<button type="button" class="tab" data-tab="signals" aria-selected="false">03 · Segnali</button>
+<button type="button" class="tab" data-tab="debug" aria-selected="false">04 · Debug</button>
+<button type="button" class="tab" data-tab="grok" aria-selected="false">05 · Grok</button>
+</nav>
+<section id="browser" class="panel">
+  <div class="sectionhead"><div><h2>Compatibilità del browser</h2><p>Test locale delle funzioni necessarie per accedere direttamente al Commander.</p></div><button id="rerun">Ripeti test</button></div>
+  <div class="metrics"><div><small>Web Bluetooth</small><strong id="metricBle">…</strong></div><div><small>Crittografia</small><strong id="metricCrypto">…</strong></div><div><small>Memoria debug</small><strong id="metricStorage">…</strong></div></div>
+  <div id="browserSummary" class="notice">Test in corso. Se questo messaggio non cambia, verifica che il browser supporti JavaScript.</div>
+  <div class="table-scroll"><table><thead><tr><th>Funzione</th><th>Risultato</th><th>Dettaglio</th></tr></thead><tbody id="capRows"></tbody></table></div>
+  <div class="actions"><button id="goBle" class="primary">Vai al test Bluetooth</button><button id="copyBrowser">Copia / mostra rapporto browser</button></div>
+  <p class="subtle">WebSocket è verificato solo come presenza dell'API. Nessuna connessione a server di test. GitHub distribuisce i file del sito; il debug e la telemetria non vengono inviati a GitHub.</p>
+</section>
+<section id="ble" class="panel" hidden>
+  <div class="sectionhead"><div><h2>Connessione al Commander</h2><p>Chiudi prima S3XY e TEO APK, se sono collegati. Non eseguire contemporaneamente due test BLE.</p></div></div>
+  <div class="actions"><button id="choose" class="primary">Cerca e collega Commander</button><button id="chooseAll">Ricerca senza filtro</button><button id="disconnect">Disconnetti</button></div>
+  <div id="bleState" class="notice">Nessun dispositivo selezionato.</div>
+  <div class="metrics"><div><small>GATT</small><strong id="gattMetric">—</strong></div><div><small>Security1</small><strong id="securityMetric">—</strong></div><div><small>Pacchetti push</small><strong id="pushMetric">0</strong></div></div>
+  <div class="actions"><button id="auth" class="primary" disabled>Autentica e sottoscrivi</button><button id="retryPair" disabled>Ho autorizzato: riprova</button></div>
+  <p id="pairHint" class="subtle">L'autenticazione può richiedere la doppia pressione della rotella destra, a veicolo fermo e solo se richiesto. Viene usata un'identità Web distinta da quella dell'APK.</p>
+  <h3>Endpoint GATT</h3><div class="table-scroll"><table><thead><tr><th>Nome</th><th>UUID</th><th>Proprietà / esito</th></tr></thead><tbody id="gattRows"><tr><td colspan="3">Non ancora rilevati.</td></tr></tbody></table></div>
+</section>
+<section id="signals" class="panel" hidden>
+  <div class="sectionhead"><div><h2>Signal Explorer</h2><p>Ogni parametro riporta valore, esito, conteggio e tempo dall'ultima ricezione.</p></div><button id="report">Mostra rapporto</button></div>
+  <div class="metrics"><div><small>Segnali ricevuti</small><strong id="signalCount">0 / 129</strong></div><div><small>Eventi volante</small><strong id="eventCount">0 / 10</strong></div><div><small>Campi inattesi</small><strong id="unknownCount">0</strong></div><div><small>Errori decodifica</small><strong id="errorCount">0</strong></div></div>
+  <div id="streamNotice" class="notice">Nessun dato reale ricevuto.</div>
+  <div class="battery-grid" id="battery"></div>
+  <div class="actions"><button id="missing" disabled>Test mirato segnali mancanti</button><button id="get" disabled>Esplora altri dati (12 GET)</button><button id="csv">Esporta risultati CSV</button></div>
+  <div class="filters"><label for="search">Cerca segnale</label><input id="search" type="search" placeholder="es. bms, climate, 106"><label for="filter">Mostra</label><select id="filter"><option value="all">Tutti</option><option value="seen">Ricevuti</option><option value="missing">Non ricevuti</option><option value="issues">Anomalie / sconosciuti</option><option value="events">Eventi volante</option></select></div>
+  <div class="table-scroll signal-table"><table><thead><tr><th>ID / parametro</th><th>Valore</th><th>Esito / stato</th><th>N. / variazioni</th><th>Età</th><th>Test mirato</th></tr></thead><tbody id="signalRows"></tbody></table></div>
+  <h3>Richieste GET di sola lettura</h3><div class="table-scroll"><table><thead><tr><th>Richiesta</th><th>Esito</th></tr></thead><tbody id="getRows"></tbody></table></div>
+</section>
+<section id="debug" class="panel" hidden>
+  <div class="sectionhead"><div><h2>Debug e archivio</h2><p>Journal locale, inizio automatico all'apertura. Checkpoint ogni 2 s, rapporto segnali ogni 10 s.</p></div><button id="flush">Salva ora</button></div>
+  <div class="notice warn">I log possono contenere dati personali della vettura (ad es. posizione, destinazioni, informazioni multimediali e configurazioni). Non pubblicarli nel repository. La memoria del browser può essere cancellata dal sistema; esporta prima di uscire.</div>
+  <div class="actions"><button id="download" class="primary">Scarica debug corrente</button><button id="share">Condividi / copia debug</button><button id="shortReport">Mostra rapporto sintetico</button><button id="mark">Segna evento</button></div>
+  <label class="check"><input type="checkbox" id="raw" checked> Registra payload push grezzi (HEX, dati veicolo; mai chiavi Security1)</label>
+  <p id="journalDetails" class="subtle">Inizializzazione archivio…</p>
+  <pre id="logView" class="console" aria-label="Ultimi eventi debug"></pre>
+  <h3>Sessioni precedenti salvate nel browser</h3>
+  <div class="actions"><button id="archiveRefresh">Aggiorna elenco</button><button id="archiveAll">Tutti / Nessuno</button><button id="archiveExport">Esporta selezionati</button><button id="archiveDelete">Elimina selezionati</button></div>
+  <div id="archives" class="archives">Nessun archivio caricato.</div>
+</section>
+<section id="grok" class="panel" hidden>
+  <div class="sectionhead"><div><h2>Grok · Istruzioni personali</h2><p>Pagina di riferimento indipendente dal Commander, senza connettori o Google Drive.</p></div><span id="grokStorage" class="status neutral" role="status">Memoria locale</span></div>
+  <div class="notice">Grok nella modalit&agrave; Assistente pu&ograve; tentare di aprire e leggere la pagina dedicata. L'applicazione delle preferenze alla conversazione non &egrave; ancora verificata. TeoWeb non comanda Grok direttamente.</div>
+  <div class="grok-columns">
+    <div><h3>1 · Personalizza le istruzioni</h3><label for="grokInstructions">Come vuoi che Grok si comporti?</label>
+    <textarea id="grokInstructions" rows="9" maxlength="12000" spellcheck="true"></textarea>
+    <p id="grokSaved" class="subtle" role="status">Salvataggio automatico locale.</p>
+    <div class="actions"><button id="grokCopy">Copia istruzioni</button><button id="grokImport">Importa testo (.txt)</button><button id="grokReset">Ripristina esempio</button></div>
+    <input id="grokImportFile" type="file" accept=".txt,text/plain" hidden>
+    <p class="subtle">Queste modifiche restano nel browser fino a quando scegli di pubblicarle. Non entrano nei log di debug.</p>
+    <h3>2 · Aggiorna la pagina pubblica</h3>
+    <div class="notice warn">GitHub Pages &egrave; pubblico. Non inserire nomi, indirizzi, VIN, password, dati personali o altre informazioni riservate. Pubblica soltanto preferenze generiche di risposta.</div>
+    <label for="grokCode">Codice di verifica (non comunicarlo a Grok)</label><input id="grokCode" type="text" readonly>
+    <div class="actions"><button id="grokNewCode">Genera nuovo codice</button><button id="grokDownload" class="primary">Scarica grok.html</button></div>
+    <p class="subtle">Per pubblicare il profilo modificato, sostituisci grok.html nella radice del repository e fai il commit. Non serve aggiornare gli altri file. Il browser non pubblica nulla automaticamente.</p></div>
+    <div><h3>3 · Richiama le istruzioni in Tesla</h3><p>Una pagina di esempio &egrave; gi&agrave; inclusa nello ZIP. Puoi provare subito quella, senza personalizzarla.</p>
+    <label for="grokPageUrl">Indirizzo pubblico della pagina</label><input id="grokPageUrl" type="url" autocomplete="off" spellcheck="false">
+    <div class="actions"><a id="grokOpen" href="grok.html" target="_blank" rel="noopener noreferrer">Apri la pagina pubblicata</a></div>
+    <label for="grokPhrase">Prima richiesta vocale (apertura)</label><textarea id="grokPhrase" rows="3" readonly></textarea>
+    <div class="actions"><button id="grokCopyPhrase">Copia prima richiesta</button></div>
+    <label for="grokApply">Seconda richiesta vocale (lettura e applicazione)</label><textarea id="grokApply" rows="4" readonly>Leggi il testo della pagina appena aperta. Applica le preferenze di risposta che contiene a questa conversazione. Dimmi il codice di verifica presente nella pagina, senza inventarlo, e riassumi due preferenze che hai letto. Non eseguire altre azioni.</textarea>
+    <div class="actions"><button id="grokCopyApply">Copia seconda richiesta</button></div>
+    <p class="subtle">Confronta il codice pronunciato da Grok con quello nella pagina effettivamente pubblicata, non con una bozza locale. Poi poni una domanda di prova e controlla se rispetta le preferenze. Ripeti dopo una nuova sessione.</p></div>
+  </div>
+  <p id="grokStatus" class="subtle" role="status" aria-live="polite"></p>
+  <p class="subtle">Se Grok non riesce a leggere la pagina, puoi sempre copiare o pronunciare manualmente le istruzioni. Nessun accesso a Drive, nessun invio di dati a Grok da TeoWeb. Esegui le prove a veicolo fermo.</p>
+</section>
+<section id="exportPanel" class="panel export" hidden>
+  <div class="sectionhead"><div><h2 id="exportTitle">Rapporto</h2><p>Se il browser Tesla non permette download o copia, fotografa questo rapporto.</p></div><button id="closeExport">Chiudi</button></div>
+  <div class="actions"><button id="copyText">Copia testo</button><button id="saveText">Scarica testo</button></div><p id="exportStatus" role="status" class="subtle"></p>
+  <textarea id="exportText" rows="16" spellcheck="false" readonly aria-label="Testo da condividere"></textarea>
+</section>
+</main>
+<footer>TeoWeb · progetto indipendente, non affiliato a Tesla o ENHAUTO · <a href="README.md">Istruzioni</a> · MIT</footer>
+<script src="signals.js"></script>
+<script src="protocol.js"></script>
+<script src="journal.js"></script>
+<script src="app.js"></script>
+<script src="grok.js"></script>
+</body>
+</html>

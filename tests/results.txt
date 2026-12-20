@@ -1,0 +1,6 @@
+PASS 186 checks; 129 synthetic signals, 10 synthetic events; 17 distinct signals in two upstream recorded packets; 5 recorded event packets; independent AES-CTR and simulated Security1 handshake.
+PASS 14 Grok profile checks
+PASS JavaScript syntax (all 5 modules)
+PASS HTML unique IDs, literal DOM references, local assets
+NOT RUN Chromium UI and IndexedDB integration: navigation ERR_BLOCKED_BY_ADMINISTRATOR in this environment.
+NOT RUN Tesla browser, Web Bluetooth GATT, real Commander, Grok on Tesla.
